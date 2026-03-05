@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мели Алессандро — Flutter Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+        :root{
+            --primary:#0a0e27;
+            --accent:#7c3aed;
+            --accent2:#06b6d4;
+            --accent-light:#a78bfa;
+            --glow:rgba(124,58,237,.18);
+            --glow2:rgba(6,182,212,.15);
+            --text:#e2e8f0;
+            --text-dark:#1e293b;
+            --muted:#94a3b8;
+            --sidebar-bg:linear-gradient(180deg,#0f0c29 0%,#1a1145 40%,#0d1b2a 100%);
+            --main-bg:#ffffff;
+            --card-bg:rgba(255,255,255,.6);
+            --card-border:rgba(148,163,184,.2);
+            --chip-bg:rgba(124,58,237,.08);
+            --chip-border:rgba(124,58,237,.18);
+            --grad1:linear-gradient(135deg,#7c3aed 0%,#06b6d4 100%);
+            --grad2:linear-gradient(135deg,#ec4899 0%,#8b5cf6 50%,#06b6d4 100%);
+            --grad3:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#a78bfa 100%);
+        }
+
+        html{font-size:15px;scroll-behavior:smooth}
+
+        body{
+            font-family:'Inter',system-ui,-apple-system,sans-serif;
+            line-height:1.65;
+            color:var(--text-dark);
+            background:#0f0c29;
+            min-height:100vh;
+            overflow-x:hidden;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        body::before{
+            content:'';position:fixed;inset:0;z-index:0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -20%,rgba(124,58,237,.3),transparent),
+                radial-gradient(ellipse 60% 40% at 80% 80%,rgba(6,182,212,.15),transparent),
+                radial-gradient(ellipse 50% 30% at 10% 60%,rgba(236,72,153,.1),transparent);
+        }
+
+        /* ===== LAYOUT ===== */
+        .page{
+            position:relative;z-index:1;
+            max-width:1100px;
+            margin:40px auto;
+            display:grid;
+            grid-template-columns:310px 1fr;
+            border-radius:24px;
+            overflow:hidden;
+            box-shadow:
+                0 50px 100px -20px rgba(0,0,0,.5),
+                0 0 0 1px rgba(255,255,255,.06),
+                0 0 80px rgba(124,58,237,.1);
+            animation:pageIn .8s cubic-bezier(.16,1,.3,1) both;
+        }
+        @keyframes pageIn{
+            from{opacity:0;transform:translateY(30px) scale(.98)}
+            to{opacity:1;transform:translateY(0) scale(1)}
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar{
+            background:var(--sidebar-bg);
+            color:var(--text);
+            padding:48px 28px 40px;
+            display:flex;
+            flex-direction:column;
+            gap:26px;
+            position:relative;
+            overflow:hidden;
+        }
+        .sidebar::before{
+            content:'';position:absolute;top:-50%;left:-50%;
+            width:200%;height:200%;
+            background:radial-gradient(circle at 30% 20%,rgba(124,58,237,.12) 0%,transparent 50%),
+                        radial-gradient(circle at 70% 80%,rgba(6,182,212,.08) 0%,transparent 50%);
+            animation:sidebarGlow 8s ease-in-out infinite alternate;
+            pointer-events:none;
+        }
+        @keyframes sidebarGlow{
+            0%{transform:translate(0,0)}
+            100%{transform:translate(-5%,5%)}
+        }
+        .sidebar>*{position:relative;z-index:1}
+
+        /* Avatar */
+        .avatar-wrap{text-align:center;margin-bottom:4px}
+        .avatar-ring{
+            width:140px;height:140px;
+            margin:0 auto 14px;
+            border-radius:50%;
+            background:var(--grad2);
+            padding:4px;
+            animation:ringPulse 3s ease-in-out infinite;
+            box-shadow:0 0 30px rgba(124,58,237,.3),0 0 60px rgba(6,182,212,.15);
+        }
+        @keyframes ringPulse{
+            0%,100%{box-shadow:0 0 30px rgba(124,58,237,.3),0 0 60px rgba(6,182,212,.15)}
+            50%{box-shadow:0 0 40px rgba(124,58,237,.45),0 0 80px rgba(6,182,212,.25)}
+        }
+        .avatar-inner{
+            width:100%;height:100%;
+            border-radius:50%;
+            background:linear-gradient(145deg,#1a1145 0%,#0d1b2a 100%);
+            display:flex;align-items:center;justify-content:center;
+            font-size:2.8rem;font-weight:900;
+            color:#fff;letter-spacing:-.02em;
+            text-shadow:0 0 30px rgba(124,58,237,.5);
+        }
+        .sidebar-name{
+            font-size:1.45rem;font-weight:800;color:#fff;
+            letter-spacing:-.02em;
+        }
+        .sidebar-role{
+            font-size:.88rem;font-weight:600;
+            background:var(--grad1);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            background-clip:text;
+            margin-top:3px;
+        }
+        .sidebar-exp{
+            font-size:.78rem;color:var(--muted);margin-top:6px;
+            display:inline-flex;align-items:center;gap:6px;
+        }
+        .sidebar-exp::before{
+            content:'';display:block;width:6px;height:6px;
+            border-radius:50%;background:var(--accent2);
+            box-shadow:0 0 8px var(--accent2);
+        }
+
+        /* Sidebar sections */
+        .sidebar-section{
+            background:rgba(255,255,255,.04);
+            border:1px solid rgba(255,255,255,.06);
+            border-radius:14px;
+            padding:16px 16px 14px;
+            backdrop-filter:blur(10px);
+            -webkit-backdrop-filter:blur(10px);
+        }
+        .sidebar-section h3{
+            font-size:.68rem;
+            text-transform:uppercase;
+            letter-spacing:.16em;
+            background:var(--grad1);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            background-clip:text;
+            margin-bottom:12px;
+            font-weight:700;
+        }
+
+        /* Contact list */
+        .contact-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+        .contact-list li{
+            display:flex;align-items:center;gap:10px;font-size:.84rem;
+            padding:8px 10px;border-radius:10px;
+            transition:background .2s;
+        }
+        .contact-list li:hover{background:rgba(255,255,255,.06)}
+        .contact-list li .c-icon{
+            flex-shrink:0;width:32px;height:32px;
+            border-radius:8px;
+            background:rgba(124,58,237,.15);
+            display:flex;align-items:center;justify-content:center;
+        }
+        .contact-list li .c-icon svg{width:16px;height:16px;color:var(--accent-light)}
+        .contact-list a{color:var(--text);text-decoration:none;transition:color .2s;font-weight:500}
+        .contact-list a:hover{color:#fff}
+
+        /* Tech tags */
+        .tech-tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+        .tech-tags li{
+            background:rgba(124,58,237,.1);
+            border:1px solid rgba(124,58,237,.2);
+            padding:5px 11px;
+            border-radius:20px;
+            font-size:.75rem;
+            font-weight:600;
+            color:#c4b5fd;
+            transition:all .25s;
+            cursor:default;
+        }
+        .tech-tags li:hover{
+            background:rgba(124,58,237,.25);
+            border-color:var(--accent);
+            color:#fff;
+            transform:translateY(-1px);
+            box-shadow:0 4px 12px rgba(124,58,237,.25);
+        }
+
+        /* Sidebar extra */
+        .sidebar-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+        .sidebar-list li{
+            font-size:.82rem;color:#94a3b8;
+            display:flex;align-items:center;gap:8px;
+        }
+        .sidebar-list li::before{
+            content:'';display:block;width:5px;height:5px;
+            border-radius:50%;flex-shrink:0;
+            background:var(--grad1);
+        }
+
+        /* ===== MAIN ===== */
+        .main{
+            background:var(--main-bg);
+            padding:48px 44px 40px;
+            display:flex;
+            flex-direction:column;
+            gap:36px;
+            position:relative;
+        }
+        .main::before{
+            content:'';position:absolute;top:0;right:0;
+            width:300px;height:300px;
+            background:radial-gradient(circle,rgba(124,58,237,.04) 0%,transparent 70%);
+            pointer-events:none;
+        }
+
+        /* Section title */
+        .section-title{
+            font-size:1.1rem;font-weight:800;
+            color:var(--primary);
+            text-transform:uppercase;
+            letter-spacing:.1em;
+            display:flex;align-items:center;gap:12px;
+            margin-bottom:16px;
+        }
+        .section-title .bar{
+            width:5px;height:24px;
+            border-radius:6px;
+            background:var(--grad1);
+            box-shadow:0 0 12px var(--glow);
+        }
+
+        /* About */
+        .about-text{font-size:.92rem;color:#334155;line-height:1.8}
+        .about-text strong{color:var(--primary);font-weight:700}
+        .about-highlight{
+            margin-top:12px;padding:14px 16px;
+            background:linear-gradient(135deg,rgba(124,58,237,.04) 0%,rgba(6,182,212,.04) 100%);
+            border:1px solid rgba(124,58,237,.1);
+            border-radius:12px;
+            font-size:.9rem;line-height:1.7;color:#334155;
+        }
+
+        /* Skills grid */
+        .skills-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:14px;
+        }
+        .skill-card{
+            border:1px solid var(--card-border);
+            border-radius:16px;
+            padding:18px 16px 14px;
+            background:var(--card-bg);
+            backdrop-filter:blur(4px);
+            transition:all .3s cubic-bezier(.16,1,.3,1);
+            position:relative;
+            overflow:hidden;
+        }
+        .skill-card::before{
+            content:'';position:absolute;top:0;left:0;
+            width:100%;height:3px;
+            background:var(--grad1);
+            opacity:0;transition:opacity .3s;
+        }
+        .skill-card:hover{
+            border-color:rgba(124,58,237,.3);
+            box-shadow:0 8px 30px var(--glow);
+            transform:translateY(-2px);
+        }
+        .skill-card:hover::before{opacity:1}
+        .skill-card h4{
+            font-size:.74rem;text-transform:uppercase;
+            letter-spacing:.1em;font-weight:700;
+            background:var(--grad1);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            background-clip:text;
+            margin-bottom:12px;
+        }
+        .skill-card ul{list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+        .skill-card li{
+            background:var(--chip-bg);
+            border:1px solid var(--chip-border);
+            padding:5px 12px;
+            border-radius:20px;
+            font-size:.8rem;font-weight:500;
+            color:var(--text-dark);
+            transition:all .2s;
+        }
+        .skill-card li:hover{
+            background:rgba(124,58,237,.12);
+            border-color:var(--accent);
+            color:var(--accent);
+        }
+
+        /* Project cards */
+        .project-card{
+            border:1px solid var(--card-border);
+            border-radius:18px;
+            padding:0;
+            background:#fff;
+            position:relative;
+            overflow:hidden;
+            transition:all .35s cubic-bezier(.16,1,.3,1);
+        }
+        .project-card + .project-card{margin-top:16px}
+        .project-card:hover{
+            border-color:rgba(124,58,237,.25);
+            box-shadow:0 12px 40px var(--glow),0 0 0 1px rgba(124,58,237,.08);
+            transform:translateY(-3px);
+        }
+        .project-top{
+            background:linear-gradient(135deg,rgba(124,58,237,.06) 0%,rgba(6,182,212,.04) 100%);
+            padding:18px 22px 14px;
+            border-bottom:1px solid rgba(148,163,184,.1);
+            display:flex;align-items:center;justify-content:space-between;
+        }
+        .project-name{
+            font-size:1.15rem;font-weight:800;
+            color:var(--primary);
+        }
+        .project-name a{
+            color:inherit;text-decoration:none;
+            background:var(--grad1);
+            -webkit-background-clip:text;background-clip:text;
+            -webkit-text-fill-color:transparent;
+            transition:opacity .2s;
+        }
+        .project-name a:hover{opacity:.8}
+        .gplay-badge{
+            display:inline-flex;align-items:center;gap:6px;
+            font-size:.72rem;font-weight:700;color:#fff;
+            background:var(--grad1);
+            padding:6px 14px;border-radius:20px;
+            text-decoration:none;
+            transition:all .25s;
+            box-shadow:0 4px 15px rgba(124,58,237,.25);
+        }
+        .gplay-badge:hover{
+            transform:translateY(-1px);
+            box-shadow:0 6px 20px rgba(124,58,237,.35);
+        }
+        .gplay-badge svg{width:14px;height:14px}
+        .project-body{padding:16px 22px 20px}
+        .project-role{
+            font-size:.84rem;
+            color:var(--muted);
+            font-weight:600;
+            margin-bottom:12px;
+            display:flex;align-items:center;gap:8px;
+        }
+        .project-role::before{
+            content:'';width:8px;height:8px;
+            border-radius:50%;
+            background:var(--grad1);
+            flex-shrink:0;
+        }
+        .project-card ul{padding-left:18px;margin:0}
+        .project-card li{
+            font-size:.88rem;
+            margin-bottom:8px;
+            color:#475569;
+            line-height:1.65;
+        }
+        .project-card li::marker{
+            color:var(--accent);
+        }
+
+        /* Animations on scroll appearance */
+        .fade-in{
+            opacity:0;transform:translateY(18px);
+            animation:fadeUp .6s cubic-bezier(.16,1,.3,1) forwards;
+        }
+        .fade-in:nth-child(1){animation-delay:.1s}
+        .fade-in:nth-child(2){animation-delay:.2s}
+        .fade-in:nth-child(3){animation-delay:.3s}
+        .fade-in:nth-child(4){animation-delay:.35s}
+        @keyframes fadeUp{
+            to{opacity:1;transform:translateY(0)}
+        }
+
+        /* Responsive */
+        @media(max-width:860px){
+            .page{grid-template-columns:1fr;max-width:600px;margin:20px auto}
+            .sidebar{padding:36px 24px 30px}
+            .main{padding:32px 24px 28px}
+            .skills-grid{grid-template-columns:1fr}
+            .avatar-ring{width:110px;height:110px}
+            .avatar-inner{font-size:2.2rem}
+        }
+        @media print{
+            body{background:#fff}
+            body::before{display:none}
+            .page{box-shadow:none;margin:0;border-radius:0;grid-template-columns:280px 1fr}
+            .sidebar{background:#1a1145 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+            .sidebar::before{display:none}
+            .project-card,.skill-card{box-shadow:none!important;transform:none!important}
+            .avatar-ring{animation:none;box-shadow:none}
+            @keyframes ringPulse{0%,100%,50%{box-shadow:none}}
+            @keyframes sidebarGlow{0%,100%{transform:none}}
+            @keyframes fadeUp{from,to{opacity:1;transform:none}}
+            @keyframes pageIn{from,to{opacity:1;transform:none}}
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <!-- ======= SIDEBAR ======= -->
+    <aside class="sidebar">
+        <div class="avatar-wrap">
+            <div class="avatar-ring">
+                <div class="avatar-inner">MA</div>
+            </div>
+            <div class="sidebar-name">Мели Алессандро</div>
+            <div class="sidebar-role">Flutter Developer</div>
+            <div class="sidebar-exp">Опыт: ~2 года</div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Контакты</h3>
+            <ul class="contact-list">
+                <li>
+                    <span class="c-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+                    <a href="mailto:alessandromeli19@gmail.com">alessandromeli19@gmail.com</a>
+                </li>
+                <li>
+                    <span class="c-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></span>
+                    <a href="https://t.me/wxprzx0" target="_blank" rel="noreferrer">@wxprzx0</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Технологии</h3>
+            <ul class="tech-tags">
+                <li>Flutter</li>
+                <li>Dart</li>
+                <li>Provider</li>
+                <li>BLoC</li>
+                <li>GetX</li>
+                <li>REST API</li>
+                <li>GraphQL</li>
+                <li>Firebase</li>
+                <li>SQLite</li>
+                <li>Hive</li>
+                <li>Dio</li>
+                <li>Figma</li>
+                <li>Git</li>
+                <li>Codemagic</li>
+                <li>OpenAI API</li>
+                <li>Clean Arch</li>
+                <li>SOLID</li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Формат работы</h3>
+            <ul class="sidebar-list">
+                <li>Самостоятельно и в команде</li>
+                <li>Удалённо / офис / гибрид</li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Дополнительно</h3>
+            <ul class="sidebar-list">
+                <li>Участник хакатонов и IT-ивентов</li>
+                <li>Готов к тестовому заданию</li>
+                <li>Готов к оплачиваемому испытательному месяцу</li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- ======= MAIN ======= -->
+    <main class="main">
+
+        <!-- О СЕБЕ -->
+        <section class="fade-in">
+            <div class="section-title"><span class="bar"></span>О себе</div>
+            <p class="about-text">
+                <strong>Flutter Developer</strong> с&nbsp;почти двухлетним опытом. T&#8209;shape специалист: глубокая экспертиза
+                в&nbsp;мобильной разработке на&nbsp;Flutter/Dart + смежные компетенции в&nbsp;дизайне (Figma),
+                бэкенд&#8209;интеграциях (Firebase, REST&nbsp;API) и&nbsp;внедрении AI.
+            </p>
+            <div class="about-highlight">
+                <strong>Что конкретно делал:</strong> спроектировал и&nbsp;опубликовал <strong>2&nbsp;приложения в&nbsp;Google&nbsp;Play</strong>
+                с&nbsp;нуля — от&nbsp;идеи и&nbsp;UX/UI&nbsp;в&nbsp;Figma до&nbsp;архитектуры на&nbsp;Clean&nbsp;Architecture,
+                интеграции с&nbsp;API криптобирж, настройки Firebase (Firestore,&nbsp;Auth),
+                реализации офлайн&#8209;хранения (Hive,&nbsp;SQLite) и&nbsp;прохождения ревью Google&nbsp;Play.
+                Для&nbsp;проекта «Империя Пиццы» — провёл полную технологическую трансформацию бизнеса:
+                приложение для&nbsp;онлайн&#8209;заказов + админ&#8209;панель, что помогло масштабировать компанию.
+            </div>
+            <p class="about-text" style="margin-top:14px">
+                Эффективно работаю <strong>как самостоятельно, так и&nbsp;в&nbsp;команде</strong>.
+                Внедряю AI&#8209;инструменты для ускорения разработки и&nbsp;прототипирования,
+                сохраняя контроль качества кода. Фокусируюсь на&nbsp;решениях,
+                которые приносят <strong>измеримую пользу бизнесу</strong>.
+            </p>
+        </section>
+
+        <!-- НАВЫКИ -->
+        <section class="fade-in">
+            <div class="section-title"><span class="bar"></span>Ключевые навыки</div>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <h4>Основной стек</h4>
+                    <ul>
+                        <li>Flutter & Dart</li>
+                        <li>Provider</li>
+                        <li>BLoC</li>
+                        <li>GetX</li>
+                        <li>Clean Architecture</li>
+                        <li>SOLID</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <h4>Данные и API</h4>
+                    <ul>
+                        <li>REST API</li>
+                        <li>GraphQL</li>
+                        <li>Dio</li>
+                        <li>Firebase Firestore</li>
+                        <li>Firebase Auth</li>
+                        <li>SQLite</li>
+                        <li>Hive</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <h4>Дизайн и продукт</h4>
+                    <ul>
+                        <li>Figma</li>
+                        <li>UX/UI с нуля</li>
+                        <li>Прототипирование</li>
+                        <li>Figma → Flutter</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <h4>DevOps и AI</h4>
+                    <ul>
+                        <li>Git</li>
+                        <li>CI/CD Codemagic</li>
+                        <li>Google Play</li>
+                        <li>OpenAI API</li>
+                        <li>AI-прототипирование</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРОЕКТЫ -->
+        <section class="fade-in">
+            <div class="section-title"><span class="bar"></span>Опыт и проекты</div>
+
+            <div class="project-card">
+                <div class="project-top">
+                    <div class="project-name"><a href="https://alphanetkg.com/" target="_blank" rel="noreferrer">Alpha-Net</a></div>
+                    <a class="gplay-badge" href="https://alphanetkg.com/" target="_blank" rel="noreferrer" style="background:linear-gradient(135deg,#06b6d4 0%,#7c3aed 100%)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        Сайт компании
+                    </a>
+                </div>
+                <div class="project-body">
+                    <div class="project-role">Flutter Developer — коммерческая разработка (3 мес.)</div>
+                    <ul>
+                        <li>Разрабатывал мобильные приложения на Flutter в составе команды IT-компании.</li>
+                        <li>Проектировал UI/UX-дизайн экранов и готовил дизайн-документацию и презентации.</li>
+                        <li>Участвовал в полном цикле: от проектирования интерфейсов в Figma до реализации на Flutter.</li>
+                        <li>Работал в команде, взаимодействовал с другими разработчиками и менеджерами проектов.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-top">
+                    <div class="project-name"><a href="https://play.google.com/store/apps/details?id=com.coinhubstudio.coinhub&pcampaignid=web_share" target="_blank" rel="noreferrer">CoinHub</a></div>
+                    <a class="gplay-badge" href="https://play.google.com/store/apps/details?id=com.coinhubstudio.coinhub&pcampaignid=web_share" target="_blank" rel="noreferrer">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814 13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92ZM14.852 13.06l2.79 1.612-2.55 2.55-2.792-2.792 2.552-1.37Zm2.79-4.732-2.79 1.612L12.3 7.388l2.55-2.55 2.792 1.49ZM18.92 12l2.08 1.2-2.08 1.2L16.84 12l2.08-1.2Z"/></svg>
+                        Google Play
+                    </a>
+                </div>
+                <div class="project-body">
+                    <div class="project-role">Собственный проект — полный цикл разработки</div>
+                    <ul>
+                        <li>Спроектировал архитектуру приложения с нуля на основе Clean Architecture и принципов SOLID.</li>
+                        <li>Создал весь UX/UI-дизайн в Figma, затем реализовал адаптивный интерфейс на Flutter.</li>
+                        <li>Интегрировал внешние API криптобирж через Dio для отображения курсов в реальном времени.</li>
+                        <li>Настроил локальное хранение (Hive) для офлайн-доступа и кэширования данных.</li>
+                        <li>Реализовал state management на BLoC для управления состоянием приложения.</li>
+                        <li>Самостоятельно подготовил релиз, прошёл все этапы ревью и опубликовал в Google Play.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-top">
+                    <div class="project-name"><a href="https://play.google.com/store/apps/details?id=kg.mypizza.appmypizza&pcampaignid=web_share" target="_blank" rel="noreferrer">Империя Пиццы</a></div>
+                    <a class="gplay-badge" href="https://play.google.com/store/apps/details?id=kg.mypizza.appmypizza&pcampaignid=web_share" target="_blank" rel="noreferrer">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814 13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92ZM14.852 13.06l2.79 1.612-2.55 2.55-2.792-2.792 2.552-1.37Zm2.79-4.732-2.79 1.612L12.3 7.388l2.55-2.55 2.792 1.49ZM18.92 12l2.08 1.2-2.08 1.2L16.84 12l2.08-1.2Z"/></svg>
+                        Google Play
+                    </a>
+                </div>
+                <div class="project-body">
+                    <div class="project-role">Flutter Developer — технологическая трансформация бизнеса</div>
+                    <ul>
+                        <li>Перевёл семейный бизнес с офлайн-процессов на мобильное приложение для онлайн-заказов на Flutter.</li>
+                        <li>Спроектировал UX/UI в Figma с фокусом на простоту для конечного пользователя.</li>
+                        <li>Реализовал каталог меню, корзину, оформление заказа и интеграцию с Firebase (Firestore + Auth).</li>
+                        <li>Создал админ-панель на Firebase для управления меню, заказами и статусами в реальном времени.</li>
+                        <li>Запуск приложения напрямую повлиял на масштабирование компании и рост клиентской базы.</li>
+                        <li>Документировал код и архитектуру, после стабилизации проект передан на поддержку другой команде.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>
